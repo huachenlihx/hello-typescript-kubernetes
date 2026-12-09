@@ -3,7 +3,7 @@
 .env
 .env.*
 !.env.example
-mk.sh
+*.sh
 *.pem
 *.key
 *.dump
@@ -20,3 +20,6 @@ __MACOSX/
 *.txt
 *.md
 !README.md
+
+# Port-forward logs
+port-forward.log
