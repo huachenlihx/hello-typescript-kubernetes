@@ -39,7 +39,7 @@ spec:
 
       containers:
         - name: hello-ts
-          image: docker.io/huachenlihx/hello-ts:1.0.1
+          image: docker.io/huachenlihx/hello-ts:1.0.3
           imagePullPolicy: Always
 
           ports:
@@ -61,17 +61,35 @@ spec:
             periodSeconds: 10
             timeoutSeconds: 2
 
+          # Import all environment variables from the ConfigMap.
+          envFrom:
+            - configMapRef:
+                name: hello-ts-config
+
+          # Persistent storage configuration.
           env:
             - name: DATA_DIR
               value: /data
 
           # Mount persistent storage inside the container.
           volumeMounts:
+            # Existing PVC volume
             - name: hello-ts-storage
               mountPath: /data
 
+            # New ConfigMap volume
+            - name: hello-ts-config-volume
+              mountPath: /config
+              readOnly: true
+
       # Reference the PersistentVolumeClaim.
       volumes:
+        # Existing PVC volume
         - name: hello-ts-storage
           persistentVolumeClaim:
             claimName: hello-ts-pvc
+
+        # New ConfigMap volume
+        - name: hello-ts-config-volume
+          configMap:
+            name: hello-ts-config

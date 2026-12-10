@@ -1,0 +1,9 @@
+apiVersion: v1
+data:
+  APP_MESSAGE: Kubernetes ConfigMap updated without restarting Pods
+  APP_NAME: Hello Kubernetes TypeScript
+  DEMO_MODE: kubernetes
+kind: ConfigMap
+metadata:
+  name: hello-ts-config
+  namespace: hello-typescript
