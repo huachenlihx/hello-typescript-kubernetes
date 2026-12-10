@@ -4,33 +4,51 @@ metadata:
   name: hello-ts-deployment
   namespace: hello-typescript
 spec:
-  replicas: 3
+  replicas: 1
+
   selector:
     matchLabels:
       app: hello-ts-http
+
   strategy:
-    type: RollingUpdate
-    rollingUpdate:
-      maxUnavailable: 0
-      maxSurge: 1
+    type: Recreate
+
   template:
     metadata:
       labels:
         app: hello-ts-http
+
     spec:
+      # Prepare storage permissions for the non-root user.
+      initContainers:
+        - name: init-volume-permissions
+          image: docker.io/huachenlihx/hello-ts:1.0.1
+          command:
+            - sh
+            - -c
+            - chown 1000:1000 /data && chmod 775 /data
+          securityContext:
+            runAsUser: 0
+          volumeMounts:
+            - name: hello-ts-storage
+              mountPath: /data
+
       containers:
         - name: hello-ts
-          image: docker.io/huachenlihx/hello-ts:1.0.0
+          image: docker.io/huachenlihx/hello-ts:1.0.1
           imagePullPolicy: Always
+
           ports:
             - name: http
               containerPort: 8080
+
           readinessProbe:
             httpGet:
               path: /
               port: http
             periodSeconds: 2
             timeoutSeconds: 2
+
           livenessProbe:
             httpGet:
               path: /
@@ -38,3 +56,18 @@ spec:
             initialDelaySeconds: 10
             periodSeconds: 10
             timeoutSeconds: 2
+
+          env:
+            - name: DATA_DIR
+              value: /data
+
+          # Mount persistent storage inside the container.
+          volumeMounts:
+            - name: hello-ts-storage
+              mountPath: /data
+
+      # Reference the PersistentVolumeClaim.
+      volumes:
+        - name: hello-ts-storage
+          persistentVolumeClaim:
+            claimName: hello-ts-pvc
