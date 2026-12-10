@@ -25,7 +25,8 @@ spec:
       # Prepare storage permissions for the non-root user.
       initContainers:
         - name: init-volume-permissions
-          image: docker.io/huachenlihx/hello-ts:1.0.1
+          image: busybox:1.37
+          imagePullPolicy: IfNotPresent
           command:
             - sh
             - -c
