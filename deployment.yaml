@@ -4,14 +4,17 @@ metadata:
   name: hello-ts-deployment
   namespace: hello-typescript
 spec:
-  replicas: 1
+  replicas: 3
 
   selector:
     matchLabels:
       app: hello-ts-http
 
   strategy:
-    type: Recreate
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
 
   template:
     metadata:
